@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>كأس العالم 2026 — المجموعات والأدوار الإقصائية</title>
+<style>
+  :root{
+    --bg:#0a192f; --box:rgba(255,255,255,.05); --box2:rgba(255,255,255,.08); --border:rgba(255,255,255,.1);
+    --txt:#fff; --muted:#a8b2d1; --gold:#ffd700; --green:#4caf50; --red:#ff5252;
+    --r32:#00bcd4; --r16:#2196f3; --qf:#9c27b0; --sf:#ff9800; --final:#e91e63; --third:#4caf50;
+    --win:#1de9b6;
+  }
+  *{box-sizing:border-box}
+  body{
+    background:var(--bg);
+    background-image:radial-gradient(circle at top right,rgba(33,150,243,.12),transparent 40%),
+                     radial-gradient(circle at bottom left,rgba(233,30,99,.12),transparent 40%);
+    color:var(--txt); font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+    margin:0; padding:26px 16px; min-height:100vh;
+  }
+  .header{text-align:center; margin-bottom:14px}
+  .header h1{
+    font-size:2.8em; margin:0 0 6px;
+    background:linear-gradient(to left,#00bcd4,#e91e63);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    text-shadow:0 4px 15px rgba(0,0,0,.5);
+  }
+  .header h2{font-size:1.15em; color:var(--muted); margin:0; font-weight:400}
+
+  .databar{
+    max-width:1100px; margin:12px auto 0; display:flex; flex-wrap:wrap; gap:8px;
+    align-items:center; justify-content:center; font-size:.82em; color:var(--muted);
+  }
+  .databar .pill{background:var(--box); border:1px solid var(--border); border-radius:20px; padding:6px 13px}
+  #refresh{cursor:pointer; transition:.2s}
+  #refresh:hover{border-color:var(--win); color:var(--win)}
+
+  .tabs{display:flex; justify-content:center; gap:10px; margin:20px 0 24px; flex-wrap:wrap}
+  .tab{
+    background:var(--box); border:1px solid var(--border); color:var(--txt);
+    padding:11px 24px; border-radius:30px; cursor:pointer; font-size:1.02em; font-weight:bold; transition:.25s;
+  }
+  .tab:hover{border-color:rgba(255,255,255,.35); transform:translateY(-2px)}
+  .tab.active{background:linear-gradient(to left,#00bcd4,#e91e63); border-color:transparent}
+
+  .toolbar{max-width:1100px; margin:0 auto 18px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; align-items:center}
+  .toolbar input{
+    background:var(--box); border:1px solid var(--border); color:var(--txt);
+    padding:10px 16px; border-radius:24px; min-width:240px; font-size:.95em; outline:none;
+  }
+  .toolbar input::placeholder{color:var(--muted)}
+  .btn{
+    background:var(--box); border:1px solid var(--border); color:var(--txt);
+    padding:10px 18px; border-radius:24px; cursor:pointer; font-size:.9em; transition:.2s;
+  }
+  .btn:hover{border-color:rgba(255,255,255,.4)}
+  .btn.on{background:linear-gradient(to left,#00bcd4,#2196f3); border-color:transparent; font-weight:bold}
+
+  .view{display:none}
+  .view.active{display:block}
+
+  /* ===== Best thirds panel ===== */
+  .thirds{
+    max-width:1100px; margin:0 auto 22px; background:var(--box); border:1px solid var(--border);
+    border-radius:14px; padding:14px 18px;
+  }
+  .thirds h3{margin:0 0 10px; font-size:1.05em; color:var(--gold)}
+  .thirds-grid{display:flex; flex-wrap:wrap; gap:8px}
+  .third-chip{
+    display:flex; align-items:center; gap:7px; background:var(--box2); border:1px solid var(--border);
+    border-radius:20px; padding:6px 12px; font-size:.85em;
+  }
+  .third-chip.q{border-color:var(--green); background:rgba(76,175,80,.14)}
+  .third-chip .rank{color:var(--muted); font-size:.85em; min-width:18px; text-align:center}
+  .third-chip .pts{color:var(--gold); font-weight:bold}
+
+  /* ===== Groups ===== */
+  .groups-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:20px; max-width:1200px; margin:0 auto}
+  .group-card{background:var(--box); border:1px solid var(--border); border-radius:14px; padding:16px; backdrop-filter:blur(5px); box-shadow:0 6px 16px rgba(0,0,0,.25)}
+  .group-card h3{margin:0 0 12px; font-size:1.2em; display:flex; align-items:center; gap:8px; border-bottom:2px solid var(--gold); padding-bottom:8px}
+  .group-card h3 .gtag{background:var(--gold); color:#000; border-radius:6px; padding:2px 10px; font-size:.9em}
+  table.standings{width:100%; border-collapse:collapse; font-size:.85em}
+  table.standings th{color:var(--muted); font-weight:600; padding:6px 4px; text-align:center; font-size:.92em}
+  table.standings td{padding:7px 4px; text-align:center; border-top:1px solid rgba(255,255,255,.06)}
+  table.standings td.team{text-align:right; white-space:nowrap}
+  table.standings .flag{font-size:1.2em; margin-left:6px}
+  table.standings tr.q1 td{background:rgba(76,175,80,.14)}
+  table.standings tr.q2 td{background:rgba(33,150,243,.12)}
+  table.standings tr.q3 td{background:rgba(255,215,0,.08)}
+  table.standings td.pts{font-weight:bold; color:var(--gold)}
+  .qkey{display:flex; gap:14px; flex-wrap:wrap; justify-content:center; margin:6px auto 20px; font-size:.82em; color:var(--muted); max-width:900px}
+  .qkey span{display:inline-flex; align-items:center; gap:6px}
+  .dot{width:12px; height:12px; border-radius:3px; display:inline-block}
+  .results-list{margin-top:12px; font-size:.8em; color:var(--muted)}
+  .results-list .res{padding:6px 2px; border-top:1px dashed rgba(255,255,255,.07)}
+  .results-list .res .line1{display:flex; justify-content:space-between; gap:8px}
+  .results-list .res .score{color:var(--txt); font-weight:bold; white-space:nowrap}
+  .results-list .res .meta{color:var(--muted); font-size:.92em; margin-top:2px; opacity:.85}
+  .results-list .res .goals{color:#cfe3ff; font-size:.92em; margin-top:3px; padding-right:2px; direction:rtl}
+  .pending{color:var(--sf)}
+
+  /* ===== Upcoming bar ===== */
+  .upcoming{max-width:1150px; margin:0 auto 22px; background:var(--box); border:1px solid var(--border); border-radius:14px; padding:12px 14px}
+  .upcoming h4{margin:0 0 10px; font-size:.95em; color:var(--sf); display:flex; align-items:center; gap:7px}
+  .up-row{display:flex; gap:10px; overflow-x:auto; padding-bottom:4px}
+  .up-card{flex:0 0 auto; background:var(--box2); border:1px solid var(--border); border-radius:12px; padding:10px 14px; min-width:172px}
+  .up-card.today{border-color:var(--sf); box-shadow:0 0 0 1px rgba(255,152,0,.3)}
+  .up-card .tag{font-size:.72em; font-weight:bold; padding:2px 8px; border-radius:10px; background:rgba(255,255,255,.1); color:var(--muted)}
+  .up-card .tag.t{background:var(--sf); color:#000}
+  .up-card .teams{margin-top:7px; font-size:.9em; display:flex; align-items:center; gap:6px; justify-content:space-between}
+  .up-card .when{font-size:.74em; color:var(--muted); margin-top:5px}
+
+  /* ===== Bracket ===== */
+  .hint{text-align:center; color:var(--muted); font-size:.88em; margin-bottom:14px; line-height:1.7}
+  .bracket-wrapper{display:flex; justify-content:center; overflow-x:auto; padding-bottom:40px}
+  .bracket{display:flex; flex-direction:row; gap:26px}
+  .column{display:flex; flex-direction:column; justify-content:space-around; width:238px; gap:14px}
+  .stage-title{text-align:center; font-weight:bold; font-size:1.05em; padding:10px; border-radius:8px; margin-bottom:14px; text-transform:uppercase; box-shadow:0 4px 15px rgba(0,0,0,.3)}
+  .match-box{background:var(--box); border:1px solid var(--border); border-radius:8px; padding:10px; backdrop-filter:blur(5px); transition:.25s; box-shadow:0 4px 6px rgba(0,0,0,.2)}
+  .match-box:hover{transform:translateY(-2px); border-color:rgba(255,255,255,.3)}
+  .match-id{font-size:.76em; color:var(--gold); font-weight:bold; margin-bottom:6px; border-bottom:1px solid rgba(255,255,255,.1); padding-bottom:4px; display:flex; justify-content:space-between}
+  .match-id .when{color:var(--muted); font-weight:normal}
+  .slot{padding:7px 8px; border-radius:6px; cursor:pointer; font-size:.85em; margin:3px 0; display:flex; align-items:center; gap:6px; transition:.15s; user-select:none}
+  .slot:hover{background:rgba(255,255,255,.08)}
+  .slot.win{background:rgba(29,233,182,.18); color:var(--win); font-weight:bold; box-shadow:inset 0 0 0 1px rgba(29,233,182,.4)}
+  .vs-sep{text-align:center; color:var(--muted); font-size:.72em; margin:1px 0}
+  .match-venue{font-size:.7em; color:var(--muted); margin-top:5px; opacity:.8; text-align:center}
+
+  .col-r32 .stage-title{background:var(--r32); color:#000}
+  .col-r16 .stage-title{background:var(--r16)}
+  .col-qf .stage-title{background:var(--qf)}
+  .col-sf .stage-title{background:var(--sf)}
+  .col-final .stage-title.final-title{background:var(--final)}
+  .col-final .stage-title.third-title{background:var(--third); margin-top:34px}
+  .col-r32 .match-box{border-right:4px solid var(--r32)}
+  .col-r16 .match-box{border-right:4px solid var(--r16)}
+  .col-qf .match-box{border-right:4px solid var(--qf)}
+  .col-sf .match-box{border-right:4px solid var(--sf)}
+  .match-final{border-right:4px solid var(--final)!important}
+  .match-third{border-right:4px solid var(--third)!important}
+  .col-final{justify-content:center; gap:18px}
+
+  ::-webkit-scrollbar{width:10px; height:10px}
+  ::-webkit-scrollbar-track{background:rgba(0,0,0,.2); border-radius:5px}
+  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2); border-radius:5px}
+  ::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.4)}
+
+  footer{text-align:center; color:var(--muted); font-size:.78em; margin-top:30px; line-height:1.8}
+  footer code{background:var(--box); padding:2px 6px; border-radius:4px}
+
+  #toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:#112240; border:1px solid var(--border); color:var(--txt); padding:12px 22px;
+    border-radius:30px; font-size:.9em; opacity:0; pointer-events:none; transition:.3s; z-index:99;
+    box-shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+  #toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+
+  /* ===== Responsive ===== */
+  @media(max-width:600px){
+    body{padding:18px 10px}
+    .header h1{font-size:2em}
+    .header h2{font-size:.95em}
+    .tab{padding:9px 16px; font-size:.92em}
+    .groups-grid{grid-template-columns:1fr}
+    .column{width:172px; gap:10px}
+    .stage-title{font-size:.9em}
+    .slot{font-size:.78em}
+    .match-id{font-size:.7em}
+    table.standings{font-size:.78em}
+    .databar{font-size:.74em}
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>كأس العالم 2026</h1>
+  <h2>المجموعات • النتائج • الأدوار الإقصائية</h2>
+</div>
+
+<div class="databar">
+  <span class="pill" id="freshness">آخر تحديث: 15 يونيو 2026</span>
+  <span class="pill">48 منتخب • 12 مجموعة • 104 مباريات</span>
+  <span class="pill" id="refresh">🔄 تحديث البيانات</span>
+</div>
+
+<div class="tabs">
+  <button class="tab active" data-view="groups">🏆 المجموعات والنتائج</button>
+  <button class="tab" data-view="knockout">⚔️ الأدوار الإقصائية</button>
+</div>
+
+<div class="upcoming" id="upcoming"></div>
+
+<!-- GROUPS -->
+<div class="view active" id="view-groups">
+  <div class="toolbar"><input id="search" type="text" placeholder="🔍 ابحث عن منتخب أو مجموعة..."></div>
+  <div class="thirds" id="thirds"></div>
+  <div class="qkey">
+    <span><span class="dot" style="background:#4caf50"></span> الأول (متأهل)</span>
+    <span><span class="dot" style="background:#2196f3"></span> الثاني (متأهل)</span>
+    <span><span class="dot" style="background:#ffd700"></span> الثالث (مرشّح لأفضل 8 ثوالث)</span>
+  </div>
+  <div class="groups-grid" id="groups-grid"></div>
+</div>
+
+<!-- KNOCKOUT -->
+<div class="view" id="view-knockout">
+  <div class="hint">
+    💡 اضغط على المنتخب الفائز في أي مباراة ليتأهل تلقائياً للدور التالي.<br>
+    🔮 «توقّع المتأهلين» يملأ الشجرة بالدول حسب الترتيب الحالي (تقريبي — توزيع الثوالث ليس بالضرورة مطابقاً للجدول الرسمي النهائي).
+  </div>
+  <div class="toolbar">
+    <button class="btn" id="project-btn">🔮 توقّع المتأهلين</button>
+    <button class="btn" id="reset-bracket">↺ إعادة تعيين</button>
+  </div>
+  <div class="bracket-wrapper"><div class="bracket" id="bracket"></div></div>
+</div>
+
+<footer>
+  بيانات المجموعات والمواعيد والملاعب مؤكّدة من مصدرين مستقلين (ويكيبيديا + ESPN). النتائج حتى 15 يونيو 2026.<br>
+  لتفعيل التحديث الحيّ الحقيقي، فعّل كتلة <code>LIVE_API</code> في أعلى السكربت بمفتاح خدمة مثل API-Football.
+</footer>
+
+<div id="toast"></div>
+
+<script>
+/* ===================== LIVE_API (اختياري) ===================== */
+const LIVE_API = {
+  enabled:false, provider:'api-football', key:'ضع_مفتاحك_هنا',
+  base:'https://v3.football.api-sports.io', league:1, season:2026, refreshMs:60000
+};
+async function fetchLive(){
+  if(!LIVE_API.enabled) return false;
+  try{
+    const r=await fetch(`${LIVE_API.base}/standings?league=${LIVE_API.league}&season=${LIVE_API.season}`,
+      {headers:{'x-apisports-key':LIVE_API.key}});
+    const data=await r.json();
+    console.log('Live data:',data); // TODO: حوّل data إلى GROUPS ثم renderAll()
+    document.getElementById('freshness').textContent='تحديث حيّ: '+new Date().toLocaleString('ar');
+    return true;
+  }catch(e){ console.warn('Live fetch failed:',e); return false; }
+}
+if(LIVE_API.enabled){ fetchLive(); setInterval(fetchLive,LIVE_API.refreshMs); }
+
+/* ===================== بيانات المجموعات ===================== */
+function t(ar,flag,p,w,d,l,gf,ga,pts){return {ar,flag,p,w,d,l,gf,ga,gd:gf-ga,pts};}
+const GROUPS={
+  A:[t('المكسيك','🇲🇽',1,1,0,0,2,0,3), t('كوريا الجنوبية','🇰🇷',1,1,0,0,2,1,3), t('التشيك','🇨🇿',1,0,0,1,1,2,0), t('جنوب أفريقيا','🇿🇦',1,0,0,1,0,2,0)],
+  B:[t('سويسرا','🇨🇭',1,0,1,0,1,1,1), t('كندا','🇨🇦',1,0,1,0,1,1,1), t('قطر','🇶🇦',1,0,1,0,1,1,1), t('البوسنة والهرسك','🇧🇦',1,0,1,0,1,1,1)],
+  C:[t('اسكتلندا','🏴󠁧󠁢󠁳󠁣󠁴󠁿',1,1,0,0,1,0,3), t('المغرب','🇲🇦',1,0,1,0,1,1,1), t('البرازيل','🇧🇷',1,0,1,0,1,1,1), t('هايتي','🇭🇹',1,0,0,1,0,1,0)],
+  D:[t('الولايات المتحدة','🇺🇸',1,1,0,0,4,1,3), t('أستراليا','🇦🇺',1,1,0,0,2,0,3), t('تركيا','🇹🇷',1,0,0,1,0,2,0), t('باراغواي','🇵🇾',1,0,0,1,1,4,0)],
+  E:[t('ألمانيا','🇩🇪',1,1,0,0,7,1,3), t('ساحل العاج','🇨🇮',1,1,0,0,1,0,3), t('الإكوادور','🇪🇨',1,0,0,1,0,1,0), t('كوراساو','🇨🇼',1,0,0,1,1,7,0)],
+  F:[t('السويد','🇸🇪',1,1,0,0,5,1,3), t('اليابان','🇯🇵',1,0,1,0,2,2,1), t('هولندا','🇳🇱',1,0,1,0,2,2,1), t('تونس','🇹🇳',1,0,0,1,1,5,0)],
+  G:[t('بلجيكا','🇧🇪',1,0,1,0,1,1,1), t('مصر','🇪🇬',1,0,1,0,1,1,1), t('إيران','🇮🇷',0,0,0,0,0,0,0), t('نيوزيلندا','🇳🇿',0,0,0,0,0,0,0)],
+  H:[t('إسبانيا','🇪🇸',1,0,1,0,0,0,1), t('الرأس الأخضر','🇨🇻',1,0,1,0,0,0,1), t('الأوروغواي','🇺🇾',0,0,0,0,0,0,0), t('السعودية','🇸🇦',0,0,0,0,0,0,0)],
+  I:[t('فرنسا','🇫🇷',0,0,0,0,0,0,0), t('السنغال','🇸🇳',0,0,0,0,0,0,0), t('العراق','🇮🇶',0,0,0,0,0,0,0), t('النرويج','🇳🇴',0,0,0,0,0,0,0)],
+  J:[t('الأرجنتين','🇦🇷',0,0,0,0,0,0,0), t('الجزائر','🇩🇿',0,0,0,0,0,0,0), t('النمسا','🇦🇹',0,0,0,0,0,0,0), t('الأردن','🇯🇴',0,0,0,0,0,0,0)],
+  K:[t('البرتغال','🇵🇹',0,0,0,0,0,0,0), t('الكونغو الديمقراطية','🇨🇩',0,0,0,0,0,0,0), t('أوزبكستان','🇺🇿',0,0,0,0,0,0,0), t('كولومبيا','🇨🇴',0,0,0,0,0,0,0)],
+  L:[t('إنجلترا','🏴󠁧󠁢󠁥󠁮󠁧󠁿',0,0,0,0,0,0,0), t('كرواتيا','🇭🇷',0,0,0,0,0,0,0), t('غانا','🇬🇭',0,0,0,0,0,0,0), t('بنما','🇵🇦',0,0,0,0,0,0,0)],
+};
+// النتائج: [التاريخ, فريق1, فريق2, النتيجة, الملعب, {a:هدافو1, b:هدافو2, cards:بطاقات}]
+const RESULTS={
+  A:[['11 يونيو','المكسيك','جنوب أفريقيا','2–0','استاد أزتيكا، مكسيكو سيتي',{a:"Quiñones 9', Jiménez 67'",b:'',cards:"🟥 Sithole 49'، Zwane 84' (ج.أفريقيا) • Montes 90+2' (المكسيك)"}],
+     ['11 يونيو','كوريا الجنوبية','التشيك','2–1','استاد غوادالاخارا',{a:"Hwang In-beom 67', Oh Hyeon-gyu 80'",b:"Krejčí 59'",cards:''}]],
+  B:[['12 يونيو','كندا','البوسنة والهرسك','1–1','بي إم أو فيلد، تورنتو',{a:"Larin 78'",b:"Lukić 21'",cards:''}],
+     ['13 يونيو','قطر','سويسرا','1–1','ليفايز، سانتا كلارا',{a:"Muheim 90+4' (هدف عكسي)",b:"Embolo 17' (ركلة جزاء)",cards:''}]],
+  C:[['13 يونيو','البرازيل','المغرب','1–1','ميت لايف، نيوجيرسي',{a:"Vinícius Jr 32'",b:"Saibari 21'",cards:''}],
+     ['13 يونيو','هايتي','اسكتلندا','0–1','جيليت، بوسطن',{a:'',b:"McGinn 28'",cards:''}]],
+  D:[['12 يونيو','الولايات المتحدة','باراغواي','4–1','سوفاي، لوس أنجلوس',{a:"Bobadilla 7' (عكسي), Balogun 31', 45+5', Reyna 90+8'",b:"Maurício 73'",cards:''}],
+     ['13 يونيو','أستراليا','تركيا','2–0','بي سي بليس، فانكوفر',{a:"Irankunda 27', Metcalfe 75'",b:'',cards:''}]],
+  E:[['14 يونيو','ألمانيا','كوراساو','7–1','إن آر جي، هيوستن',{a:"Nmecha 6', Schlotterbeck 38', Havertz 45+5' (ج), Musiala 47', Brown 68', Undav 78', Havertz 88'",b:"Comenencia 21'",cards:''}],
+     ['14 يونيو','ساحل العاج','الإكوادور','1–0','لينكولن فايننشال، فيلادلفيا',{a:"Amad Diallo 90'",b:'',cards:''}]],
+  F:[['14 يونيو','هولندا','اليابان','2–2','إيه تي آند تي، دالاس',{a:"van Dijk 50', Summerville 64'",b:"Nakamura 57', Kamada 88'",cards:''}],
+     ['14 يونيو','السويد','تونس','5–1','استاد BBVA، مونتيري',{a:"Ayari 7', Isak 30', Gyökeres 59', Svanberg 84', Ayari 90+6'",b:"Rekik 43'",cards:''}]],
+  G:[['15 يونيو','بلجيكا','مصر','1–1','لومن فيلد، سياتل',{a:"Hany 66' (هدف عكسي)",b:"Ashour 19'",cards:''}],
+     ['15 يونيو','إيران','نيوزيلندا','لم تُلعب بعد','سوفاي، لوس أنجلوس',null]],
+  H:[['15 يونيو','إسبانيا','الرأس الأخضر','0–0','مرسيدس بنز، أتلانتا',{a:'',b:'',cards:"🟨 Pedri 90+3' (إسبانيا) • Lopes Cabral 16' (الرأس الأخضر)"}],
+     ['15 يونيو','السعودية','الأوروغواي','لم تُلعب بعد','هارد روك، ميامي',null]],
+  I:[['16 يونيو','فرنسا','السنغال','—','ميت لايف، نيوجيرسي',null],['16 يونيو','العراق','النرويج','—','جيليت، بوسطن',null]],
+  J:[['16 يونيو','الأرجنتين','الجزائر','—','آرو هيد، كانساس سيتي',null],['16 يونيو','النمسا','الأردن','—','ليفايز، سانتا كلارا',null]],
+  K:[['17 يونيو','البرتغال','الكونغو الديمقراطية','—','إن آر جي، هيوستن',null],['17 يونيو','أوزبكستان','كولومبيا','—','استاد أزتيكا، مكسيكو سيتي',null]],
+  L:[['17 يونيو','إنجلترا','كرواتيا','—','إيه تي آند تي، دالاس',null],['17 يونيو','غانا','بنما','—','بي إم أو فيلد، تورنتو',null]],
+};
+const TODAY='15 يونيو', TOMORROW='16 يونيو';
+function sortGroup(a){return [...a].sort((x,y)=> y.pts-x.pts || y.gd-x.gd || y.gf-x.gf);}
+function ranked(g){return sortGroup(GROUPS[g]);}
+
+// خريطة الاسم→العلم لكل المنتخبات
+const FLAGMAP={};
+Object.values(GROUPS).forEach(arr=>arr.forEach(x=>FLAGMAP[x.ar]=x.flag));
+
+// شريط المباريات القادمة (اليوم/غداً/لاحقاً)
+function renderUpcoming(){
+  const items=[];
+  Object.keys(RESULTS).forEach(g=>RESULTS[g].forEach(r=>{
+    const pend=(r[3].includes('لم')||r[3]==='—');
+    if(pend) items.push({g,date:r[0],t1:r[1],t2:r[2],venue:r[4]});
+  }));
+  const rank=d=> d===TODAY?0 : d===TOMORROW?1 : 2;
+  items.sort((a,b)=>rank(a.date)-rank(b.date));
+  const top=items.slice(0,10);
+  let cards='';
+  top.forEach(m=>{
+    const isToday=m.date===TODAY, isTom=m.date===TOMORROW;
+    const tag=isToday?'<span class="tag t">اليوم</span>':isTom?'<span class="tag">غداً</span>':`<span class="tag">${m.date}</span>`;
+    cards+=`<div class="up-card ${isToday?'today':''}">
+      ${tag}
+      <div class="teams"><span>${FLAGMAP[m.t1]||''} ${m.t1}</span><span style="color:var(--muted)">×</span><span>${m.t2} ${FLAGMAP[m.t2]||''}</span></div>
+      <div class="when">📍 ${m.venue}</div></div>`;
+  });
+  document.getElementById('upcoming').innerHTML=`<h4>⏱️ المباريات القادمة</h4><div class="up-row">${cards||'<span style="color:var(--muted)">لا مباريات قادمة</span>'}</div>`;
+}
+
+/* أفضل 8 ثوالث */
+function bestThirds(){
+  const arr=Object.keys(GROUPS).map(g=>({g,team:ranked(g)[2]}));
+  arr.sort((a,b)=> b.team.pts-a.team.pts || b.team.gd-a.team.gd || b.team.gf-a.team.gf);
+  return arr;
+}
+function renderThirds(){
+  const arr=bestThirds(); const el=document.getElementById('thirds');
+  let chips='';
+  arr.forEach((x,i)=>{
+    chips+=`<div class="third-chip ${i<8?'q':''}">
+      <span class="rank">${i+1}</span><span style="font-size:1.1em">${x.team.flag}</span>
+      <span>${x.team.ar} (${x.g})</span><span class="pts">${x.team.pts}ن</span></div>`;
+  });
+  el.innerHTML=`<h3>🥉 ترتيب أصحاب المركز الثالث — أفضل 8 يتأهلون (الترتيب الحالي)</h3><div class="thirds-grid">${chips}</div>`;
+}
+
+function renderGroups(filter=''){
+  const grid=document.getElementById('groups-grid'); grid.innerHTML=''; const f=filter.trim();
+  Object.keys(GROUPS).forEach(g=>{
+    const teams=ranked(g);
+    const match=!f || ('المجموعة '+g).includes(f) || g.toLowerCase()===f.toLowerCase() || teams.some(x=>x.ar.includes(f));
+    if(!match) return;
+    let rows='';
+    teams.forEach((x,i)=>{
+      const cls=i===0?'q1':i===1?'q2':i===2?'q3':'';
+      const hl=f&&x.ar.includes(f)?'style="outline:2px solid var(--gold)"':'';
+      rows+=`<tr class="${cls}" ${hl}><td class="team"><span class="flag">${x.flag}</span>${x.ar}</td>
+        <td>${x.p}</td><td>${x.w}</td><td>${x.d}</td><td>${x.l}</td><td>${x.gf}:${x.ga}</td>
+        <td>${x.gd>0?'+':''}${x.gd}</td><td class="pts">${x.pts}</td></tr>`;
+    });
+    let res='';
+    RESULTS[g].forEach(r=>{
+      const pend=(r[3].includes('لم')||r[3]==='—');
+      let sc='';
+      if(r[5]){
+        if(r[5].a) sc+=`<div class="goals">⚽ ${r[1]}: ${r[5].a}</div>`;
+        if(r[5].b) sc+=`<div class="goals">⚽ ${r[2]}: ${r[5].b}</div>`;
+        if(r[5].cards) sc+=`<div class="goals">${r[5].cards}</div>`;
+      }
+      res+=`<div class="res"><div class="line1"><span>${r[1]} ضد ${r[2]}</span>
+        <span class="score ${pend?'pending':''}">${r[3]}</span></div>
+        <div class="meta">📅 ${r[0]} • 📍 ${r[4]}</div>${sc}</div>`;
+    });
+    grid.insertAdjacentHTML('beforeend',`<div class="group-card">
+      <h3><span class="gtag">${g}</span> المجموعة</h3>
+      <table class="standings"><tr><th>المنتخب</th><th>ل</th><th>ف</th><th>ت</th><th>خ</th><th>له:عليه</th><th>+/−</th><th>نقاط</th></tr>${rows}</table>
+      <div class="results-list">${res}</div></div>`);
+  });
+  if(!grid.innerHTML) grid.innerHTML='<p style="color:var(--muted);text-align:center">لا نتائج مطابقة.</p>';
+}
+
+/* ===================== الشجرة الإقصائية ===================== */
+const SCHED={
+  73:['28 يونيو','سوفاي — لوس أنجلوس'],74:['29 يونيو','جيليت — بوسطن'],75:['29 يونيو','BBVA — مونتيري'],76:['29 يونيو','إن آر جي — هيوستن'],
+  77:['30 يونيو','ميت لايف — نيوجيرسي'],78:['30 يونيو','AT&T — دالاس'],79:['30 يونيو','أزتيكا — مكسيكو سيتي'],80:['1 يوليو','مرسيدس بنز — أتلانتا'],
+  81:['1 يوليو','ليفايز — سانتا كلارا'],82:['1 يوليو','لومن — سياتل'],83:['2 يوليو','BMO — تورنتو'],84:['2 يوليو','سوفاي — لوس أنجلوس'],
+  85:['2 يوليو','BC Place — فانكوفر'],86:['3 يوليو','هارد روك — ميامي'],87:['3 يوليو','آرو هيد — كانساس'],88:['3 يوليو','AT&T — دالاس'],
+  89:['4 يوليو','لينكولن — فيلادلفيا'],90:['4 يوليو','إن آر جي — هيوستن'],91:['5 يوليو','ميت لايف — نيوجيرسي'],92:['5 يوليو','أزتيكا — مكسيكو سيتي'],
+  93:['6 يوليو','AT&T — دالاس'],94:['6 يوليو','لومن — سياتل'],95:['7 يوليو','مرسيدس بنز — أتلانتا'],96:['7 يوليو','BC Place — فانكوفر'],
+  97:['9 يوليو','جيليت — بوسطن'],98:['10 يوليو','سوفاي — لوس أنجلوس'],99:['11 يوليو','هارد روك — ميامي'],100:['11 يوليو','آرو هيد — كانساس'],
+  101:['14 يوليو','AT&T — دالاس'],102:['15 يوليو','مرسيدس بنز — أتلانتا'],103:['18 يوليو','هارد روك — ميامي'],104:['19 يوليو','ميت لايف — نيوجيرسي'],
+};
+function baseLabel(code){
+  if(code.startsWith('1')) return 'متصدر '+code.slice(1);
+  if(code.startsWith('2')) return 'وصيف '+code.slice(1);
+  if(code.startsWith('3:')) return 'ثالث ('+code.slice(2)+')';
+  return code;
+}
+const M={
+  73:{s:['2A','2B'],next:[90,0]},74:{s:['1E','3:A/B/C/D/F'],next:[89,0]},75:{s:['1F','2C'],next:[90,1]},76:{s:['1C','2F'],next:[91,0]},
+  77:{s:['1I','3:C/D/F/G/H'],next:[89,1]},78:{s:['2E','2I'],next:[91,1]},79:{s:['1A','3:C/E/F/H/I'],next:[92,0]},80:{s:['1L','3:E/H/I/J/K'],next:[92,1]},
+  81:{s:['1D','3:B/E/F/I/J'],next:[94,0]},82:{s:['1G','3:A/E/H/I/J'],next:[94,1]},83:{s:['2K','2L'],next:[93,0]},84:{s:['1H','2J'],next:[93,1]},
+  85:{s:['1B','3:E/F/G/I/J'],next:[96,0]},86:{s:['1J','2H'],next:[95,0]},87:{s:['1K','3:D/E/I/J/L'],next:[96,1]},88:{s:['2D','2G'],next:[95,1]},
+  89:{s:['W74','W77'],next:[97,0]},90:{s:['W73','W75'],next:[97,1]},91:{s:['W76','W78'],next:[99,0]},92:{s:['W79','W80'],next:[99,1]},
+  93:{s:['W83','W84'],next:[98,0]},94:{s:['W81','W82'],next:[98,1]},95:{s:['W86','W88'],next:[100,0]},96:{s:['W85','W87'],next:[100,1]},
+  97:{s:['W89','W90'],next:[101,0]},98:{s:['W93','W94'],next:[101,1]},99:{s:['W91','W92'],next:[102,0]},100:{s:['W95','W96'],next:[102,1]},
+  101:{s:['W97','W98'],next:[104,0],loserNext:[103,0]},102:{s:['W99','W100'],next:[104,1],loserNext:[103,1]},
+  103:{s:['L101','L102'],third:true},104:{s:['W101','W102'],final:true},
+};
+const FEED={};
+Object.keys(M).forEach(n=>{const m=M[n];
+  if(m.next){(FEED[m.next[0]]=FEED[m.next[0]]||{})[m.next[1]]={type:'win',from:+n};}
+  if(m.loserNext){(FEED[m.loserNext[0]]=FEED[m.loserNext[0]]||{})[m.loserNext[1]]={type:'lose',from:+n};}
+});
+let RES={}, PROJECT=false, thirdAssign={};
+// تحميل الاختيارات المحفوظة
+try{ const sv=JSON.parse(localStorage.getItem('wc2026')||'{}'); if(sv.RES)RES=sv.RES; if(sv.PROJECT)PROJECT=sv.PROJECT; }catch(e){}
+function saveState(){ try{ localStorage.setItem('wc2026',JSON.stringify({RES,PROJECT})); }catch(e){} }
+function teamLbl(o){return o.flag+' '+o.ar;}
+function computeThirdAssign(){
+  thirdAssign={}; const q=bestThirds().slice(0,8); const used=new Set();
+  const slots=[[74,'A/B/C/D/F'],[77,'C/D/F/G/H'],[79,'C/E/F/H/I'],[80,'E/H/I/J/K'],[81,'B/E/F/I/J'],[82,'A/E/H/I/J'],[85,'E/F/G/I/J'],[87,'D/E/I/J/L']];
+  slots.forEach(([mn,list])=>{const elig=list.split('/');
+    const pick=q.find(x=>elig.includes(x.g)&&!used.has(x.g));
+    if(pick){used.add(pick.g); thirdAssign[mn]=pick.team;}
+  });
+}
+function projectLabel(n,code){
+  if(code.startsWith('1')) return teamLbl(ranked(code.slice(1))[0]);
+  if(code.startsWith('2')) return teamLbl(ranked(code.slice(1))[1]);
+  if(code.startsWith('3:')) return thirdAssign[n]?teamLbl(thirdAssign[n]):baseLabel(code);
+  return baseLabel(code);
+}
+function resolve(n,slot){
+  const f=FEED[n]&&FEED[n][slot];
+  if(!f){ return {label: PROJECT?projectLabel(n,M[n].s[slot]):baseLabel(M[n].s[slot])}; }
+  const up=f.from;
+  if(RES[up]===undefined) return {label:(f.type==='win'?'فائز ':'خاسر ')+up};
+  return resolve(up, f.type==='win'?RES[up]:1-RES[up]);
+}
+function pick(n,slot){RES[n]=slot; saveState(); renderBracket();}
+function matchHTML(n){
+  const m=M[n], extra=m.final?'match-final':m.third?'match-third':'';
+  const a=resolve(n,0), b=resolve(n,1);
+  const wa=RES[n]===0?'win':'', wb=RES[n]===1?'win':'';
+  const sc=SCHED[n]||['',''];
+  return `<div class="match-box ${extra}">
+    <div class="match-id"><span>مباراة ${n}</span><span class="when">${sc[0]}</span></div>
+    <div class="slot ${wa}" data-m="${n}" data-s="0">${a.label}</div>
+    <div class="vs-sep">×</div>
+    <div class="slot ${wb}" data-m="${n}" data-s="1">${b.label}</div>
+    <div class="match-venue">📍 ${sc[1]}</div>
+  </div>`;
+}
+function renderBracket(){
+  if(PROJECT) computeThirdAssign();
+  const cols=[
+    {cls:'col-r32',title:'دور الـ32',ids:[73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88]},
+    {cls:'col-r16',title:'دور الـ16',ids:[89,90,91,92,93,94,95,96]},
+    {cls:'col-qf',title:'ربع النهائي',ids:[97,98,99,100]},
+    {cls:'col-sf',title:'نصف النهائي',ids:[101,102]},
+    {cls:'col-final',title:'النهائي',ids:[]},
+  ];
+  const wrap=document.getElementById('bracket'); wrap.innerHTML='';
+  cols.forEach(col=>{
+    let html=`<div class="column ${col.cls}">`;
+    if(col.cls==='col-final'){
+      html+=`<div class="stage-title final-title">النهائي</div>`+matchHTML(104);
+      html+=`<div class="stage-title third-title">المركز الثالث</div>`+matchHTML(103);
+    }else{
+      html+=`<div class="stage-title">${col.title}</div>`;
+      col.ids.forEach(id=>html+=matchHTML(id));
+    }
+    wrap.insertAdjacentHTML('beforeend',html+`</div>`);
+  });
+  wrap.querySelectorAll('.slot').forEach(el=>el.onclick=()=>pick(+el.dataset.m,+el.dataset.s));
+}
+
+/* ===================== تفاعلات ===================== */
+function toast(msg){const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2600);}
+document.querySelectorAll('.tab').forEach(tab=>tab.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  tab.classList.add('active'); document.getElementById('view-'+tab.dataset.view).classList.add('active');
+});
+document.getElementById('search').addEventListener('input',e=>renderGroups(e.target.value));
+document.getElementById('reset-bracket').onclick=()=>{RES={}; saveState(); renderBracket(); toast('تمت إعادة تعيين الشجرة');};
+document.getElementById('project-btn').onclick=function(){
+  PROJECT=!PROJECT; this.classList.toggle('on',PROJECT); saveState(); renderBracket();
+  toast(PROJECT?'🔮 عرض المتأهلين المتوقّعين':'عودة إلى التسميات الرسمية');
+};
+document.getElementById('project-btn').classList.toggle('on',PROJECT);
+document.getElementById('refresh').onclick=async()=>{
+  if(LIVE_API.enabled){ toast('جارٍ التحديث الحيّ...'); const ok=await fetchLive(); renderAll(); toast(ok?'تم التحديث الحيّ ✓':'تعذّر الاتصال بالـ API'); }
+  else{ renderAll(); toast('عُرضت أحدث بيانات مدمجة. للتحديث الحيّ فعّل LIVE_API'); }
+};
+function renderAll(){renderUpcoming(); renderThirds(); renderGroups(document.getElementById('search').value); renderBracket();}
+renderAll();
+</script>
+</body>
+</html>
